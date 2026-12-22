@@ -724,8 +724,10 @@ const unwrap=(from,t)=>{if(calm())return;const d=$('pop').firstElementChild,o=do
   o.addEventListener('click',go1);setTimeout(go1,1250)};
 // for anyone who would rather not build a character
 const any=L=>L[Math.floor(Math.random()*L.length)];
+/* odds out of 100 for each skin tone, light to dark; the Face tab still offers all of them */
+const ODDS=[36,36,9,6,5,5,3],tone=()=>{let r=Math.random()*100,k=0;while((r-=ODDS[k])>=0&&k<ODDS.length-1)k++;return SKIN[k]};
 const luckyLook=()=>{const guy=Math.random()<.22,own1=f=>any(Object.keys(PART[f]).filter(k=>has(f,k))),shirt=any(SHIRT);
-  return {hair:any(guy?['Short','Swoop','Buzz']:['Long','Curly','Bun','Bob','Bangs','Ponytail','Wavy','Short']),hc:any(HCOL),skin:any(SKIN),shirt,bg:any(BACK),top:own1('top'),bot:own1('bot'),bc:any(BCOL.filter(c=>c!==shirt)),shoe:own1('shoe'),beard:guy?any(Object.keys(BEARD)):'None'}};
+  return {hair:any(guy?['Short','Swoop','Buzz']:['Long','Curly','Bun','Bob','Bangs','Ponytail','Wavy','Short']),hc:any(HCOL),skin:tone(),shirt,bg:any(BACK),top:own1('top'),bot:own1('bot'),bc:any(BCOL.filter(c=>c!==shirt)),shoe:own1('shoe'),beard:guy?any(Object.keys(BEARD)):'None'}};
 const lucky=()=>{const f=$('j-name');if(f)S.jn=f.value;const nm=(S.jn??S.me?.name??'').trim(),on=S.me?S.me.on:[];let l=luckyLook();
   pop(`${rays}<b class="rare">${S.me?'How about this?':'Meet the new you!'}</b><div class="boxed luck">${person(l,on,0,'full')}</div>${nm?`<h2>${esc(nm)}</h2>`:'<input id="lk-name" maxlength="24" autocomplete="off" placeholder="Your name" aria-label="Your name">'}<button class="big ok" data-p="yes">${S.me?'Wear this':'This is me'}</button><div class="two"><button class="pill" data-again="1">Try another</button><button class="pill" data-p="no">Change it myself</button></div>`,()=>finish(nm||$('lk-name').value.trim(),l),()=>{S.dl=l;S.jn=$('lk-name')?.value||S.jn;if(!S.me||S.ed)S.bt='Hair';redo()});
   const d=$('pop').firstElementChild,fig=d.querySelector('.luck');d.className='g3';if(calm())return;d.classList.add('wait1');
