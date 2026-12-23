@@ -632,6 +632,7 @@ const MUTE={'#7fe0de':'#c0dcd8','#ff9a6b':'#edc8b0','#a9d8ff':'#c6d6e5','#b5efc3
 const grpOn=c=>{const id=S.cat?(S.cat===c&&S.who.startsWith('g:')?S.who.slice(2):''):S.page.startsWith('g:')?S.page.slice(2):'';return id&&S.groups.find(g=>g.id===id)},inG=(g,n)=>n==='You'||g.who.includes(n);
 const everyRate=i=>{const F=fam(i),r=F[0],by=F.map(x=>x.by);return [...F.map(x=>[x.by,x.rate]),...(r.r||[]).filter(x=>!by.includes(x[0])),...(S.my[r.id]&&!by.includes('You')?[['You',S.my[r.id]]]:[])]},said=i=>{const A=everyRate(i),n=tp(i.cat).n,G=grpOn(i.cat);
   if(G){const L=A.filter(x=>inG(G,x[0])&&!n.includes(x[0]));if(L.length)return {w:'group',L}}
+  if(S.who==='You'&&S.cat===i.cat){const y=A.filter(x=>x[0]==='You');if(y.length)return {w:'you',L:y}}
   if(side(i.cat)==='friends'){const L=A.filter(x=>chose(x[0],i.cat));if(L.length)return {w:'friends',L};const y=A.filter(x=>x[0]==='You');if(y.length)return {w:'you',L:y}}
   const L=A.filter(x=>!n.includes(x[0]));return {w:'all',L:L.length?L:A}};
 const score=i=>{const L=said(i).L;return L.reduce((a,b)=>a+b[1],0)/L.length};
@@ -648,10 +649,10 @@ const setTp=(c,t)=>{S.me.tp={...S.me.tp,[c]:t}},cleanTp=o=>{const r={};for(const
 const catLow=c=>c==='TV shows'?c:c.toLowerCase();
 const mine=i=>i.by==='You'||chose(i.by,i.cat);
 // posted by someone she picked for this category, so it goes on top
-const first1=r=>fam(r).some(i=>i.by!=='You'&&chose(i.by,i.cat)&&inRoom(i));
+const first1=r=>fam(r).some(i=>mine(i)&&inRoom(i));
 const folk=c=>{const num={};for(const i of S.items)if(i.cat===c&&i.by!=='You')num[i.by]=(num[i.by]||0)+1;return [...new Set([...S.friends,...Object.keys(num)])].filter(n=>S.ppl[n]).sort((a,b)=>(num[b]||0)-(num[a]||0)||a.localeCompare(b))};
 const setFolk=(c,n,on)=>{const t=tp(c),o=(L,y)=>y?[...new Set([...L,n])]:L.filter(x=>x!==n),fr=S.friends.includes(n);setTp(c,{a:t.a,n:on?o(t.n,0):t.n,x:fr?o(t.x,t.a?!on:on):t.x,p:fr?o(t.p,0):o(t.p,on)})};
-const folkRow=()=>{const c=S.cat,L=folk(c);if(!S.me||!L.length)return '';return `<div class="folk"><div class="fh"><b>Whose picks?</b><button data-fa="1">${S.friends.length?'All friends':'All'}</button><button data-fa="0">None</button></div><div class="fr">${L.map(n=>`<button data-f="${esc(n)}" aria-pressed="${chose(n,c)}">${face(n)}<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m6.500 12.500 3.700 3.700 7.300-8"/></svg><small>${esc(short(n))}</small></button>`).join('')}</div></div>`};
+const folkRow=()=>{const c=S.cat,L=folk(c);if(!S.me||!L.length||S.who==='You')return '';return `<div class="folk"><div class="fh"><b>Whose picks?</b><button data-fa="1">${S.friends.length?'All friends':'All'}</button><button data-fa="0">None</button></div><div class="fr">${L.map(n=>`<button data-f="${esc(n)}" aria-pressed="${chose(n,c)}">${face(n)}<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m6.500 12.500 3.700 3.700 7.300-8"/></svg><small>${esc(short(n))}</small></button>`).join('')}</div></div>`};
 const match=(i,w)=>w==='friends'?mine(i):w==='all'?true:w==='fav'?root(i).fav:w.startsWith('g:')?i.g===w.slice(2):i.by===w;
 // what people love rises: posting it too counts most, then hearts and good reviews, then comments; stars break ties
 const hearts=i=>{i=root(i);return (i.h||0)+(i.fav?1:0)};
@@ -1188,7 +1189,7 @@ const NAV=[['','Home','<path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"/>'],['mylist
 const head=(t,bk='',rt='')=>`<div class="bar">${bk?`<button class="bk" ${bk} aria-label="Back">${back}</button>`:''}<h2>${t}</h2>${rt}</div>`;
 const tabs=(k,v,L,lab)=>`<div class="tabs" role="group" aria-label="${lab}">${L.map(([a,l])=>`<button ${k}="${a}" aria-pressed="${v===a}">${l}</button>`).join('')}</div>`,grpN=()=>S.inv.length+S.groups.filter(g=>unread('g:'+g.id)).length,frTabs=v=>`<div class="tabs" role="group" aria-label="Friends, groups or leaders"><button data-go="friends" aria-pressed="${v==='friends'}">Friends</button><button data-go="groups" aria-pressed="${v==='groups'}">Groups${badge(grpN())}</button><button data-go="leaders" aria-pressed="${v==='leaders'}">Leaders</button></div>`;
 const tabOf=p=>p.startsWith('l:')?'places':p.startsWith('p:')||p.startsWith('c:')||p.startsWith('g:')||/^(leaders|groups|newgroup)$/.test(p)?'friends':p;
-const seg=v=>[['all','Everyone'],['friends','Friends']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${v===k}">${l}</button>`).join('');
+const seg=(v,me)=>[['all','Everyone'],['friends','Friends'],...(me?[['You','Mine']]:[])].map(([k,l])=>`<button data-s="${k}" aria-pressed="${v===k}">${l}</button>`).join('');
 // taste: learned from what you post, how you rate it and what you heart
 const taste=()=>{const t={},add=(k,n)=>t[k]=(t[k]||0)+n;
   for(const i of S.items){const w=i.by==='You'?Math.max(0,(i.rate-2)/2):(i.fav?1.2:0)+(S.my[i.id]?(S.my[i.id]-2.5)/2:0);if(w<=0)continue;add('c:'+i.cat,w);add('s:'+i.cat+'|'+i.sub,w);if(i.by!=='You')add('p:'+i.by,w)}return t};
@@ -1261,7 +1262,7 @@ const keep=()=>{const x=[...$('page').querySelectorAll('.strip')].map(e=>e.scrol
 const live=()=>{if(S.me&&S.ed){S.me.look={...S.dl};save()}},petKeep=l=>{const o=S.dl||S.me?.look||{},n={...l};for(const k of ['pet1','pet2','pw1','pw2'])if(o[k])n[k]=o[k];return n};
 const redo=()=>{const y=$('page').scrollTop;draw();$('page').scrollTop=y};
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.id==='add'&&S.cat)return compose(S.cat,S.who.startsWith('g:')?S.who.slice(2):'');if(!b.dataset.v&&S.cat)return go('');visit(b.dataset.v)});
-$('scope').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.sc={...S.sc,[S.cat]:b.dataset.s};S.who=b.dataset.s;fresh=true;draw()}});
+$('scope').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.s!=='You')S.sc={...S.sc,[S.cat]:b.dataset.s};S.who=b.dataset.s;fresh=true;draw()}});
 $('phone').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const t=b.dataset.go;t.startsWith('c:')?openChat(t.slice(2)):t.startsWith('l:')?openPlace(t):visit(t)}
   const y=e.target.closest('[data-see]');if(y&&!y.closest('.att'))openPick(y.dataset.see);else if(!e.target.closest('button,a,input,summary,.one')){const r=e.target.closest('.it');if(r)openPick(r.dataset.i)}
   const v=e.target.closest('[data-inv]');if(v){const g=S.inv.find(x=>x.id===v.dataset.id),old=S.inv;if(!g)return;S.inv=S.inv.filter(x=>x!==g);if(v.dataset.inv==='yes'){S.groups=[...S.groups,{id:g.id,name:g.name,cat:g.cat,who:g.who,wait:[],meet:null}];visit('g:'+g.id);toast('You joined '+g.name)}else{draw();toast('Invite declined',()=>S.inv=old)}}});
@@ -1315,9 +1316,10 @@ const art=i=>`<span class="pic" style="--p:${SOFT[i.cat]}">${obj(root(i),S.items
 const item=(i,all)=>{const d=pickOf(i,all),r=root(i);return `<article class="it" data-i="${all?r.id:i.id}">${art(i)}<div class="talk">${body(d,all)}</div><div class="end"><div class="n" aria-label="${score(d).toFixed(1)} out of 5">${score(d).toFixed(1)}</div>${saveB(r)}</div></article>`};
 const NOTE='';
 const moods=(c,L)=>GOOD[c].map(m=>`<label class="gd"><input type="checkbox" value="${esc(m)}" ${L.includes(m)?'checked':''}><span>${esc(m)}</span></label>`).join(''),goodSay=L=>L.length?L.join(', '):'Optional';
+const topHd=L=>{const F=L.flatMap(fam).filter(inRoom),me=F.some(i=>i.by==='You'),fr=F.some(i=>i.by!=='You'&&chose(i.by,i.cat));return me&&fr?'You and your friends':me?'Your picks':'From your friends'};
 const list=()=>{const r=shown();$('list').className=fresh?'fresh':'';fresh=false;
   const k1=S.who==='all'?r.filter(first1).length:0,put=L=>L.map(i=>item(i,1)).join('');
-  $('list').innerHTML=((k1&&k1<r.length?`<h4 class="hd">From your friends</h4>${put(r.slice(0,k1))}<h4 class="hd">Everyone else</h4>${put(r.slice(k1))}`:put(r))||`<div class="none">${S.who==='friends'&&S.me&&!folk(S.cat).some(n=>chose(n,S.cat))?(folk(S.cat).length?'Tap the faces you like above.':'Add some friends to see their picks here.'):S.mood&&S.sub?'Nothing is both '+esc(S.sub.toLowerCase())+' and '+esc(S.mood.toLowerCase())+' yet.':S.mood?'Nothing tagged '+esc(S.mood.toLowerCase())+' yet.':S.v?S.place?'Nothing in '+esc(pname(S.place))+' yet.':'Nothing here yet. Add the first one.':'One second...'}</div>`)+NOTE};
+  $('list').innerHTML=((k1&&k1<r.length?`<h4 class="hd">${topHd(r.slice(0,k1))}</h4>${put(r.slice(0,k1))}<h4 class="hd">Everyone else</h4>${put(r.slice(k1))}`:put(r))||`<div class="none">${S.who==='friends'&&S.me&&!folk(S.cat).some(n=>chose(n,S.cat))?(folk(S.cat).length?'Tap the faces you like above.':'Add some friends to see their picks here.'):S.mood&&S.sub?'Nothing is both '+esc(S.sub.toLowerCase())+' and '+esc(S.mood.toLowerCase())+' yet.':S.mood?'Nothing tagged '+esc(S.mood.toLowerCase())+' yet.':S.who==='You'?'You have not added any here yet. Tap Add to share one.':S.v?S.place?'Nothing in '+esc(pname(S.place))+' yet.':'Nothing here yet. Add the first one.':'One second...'}</div>`)+NOTE};
 $('folk').addEventListener('click',e=>{const b=e.target.closest('[data-f],[data-fa]');if(!b)return;const c=S.cat,n=b.dataset.f;if(n)setFolk(c,n,!chose(n,c));else setTp(c,+b.dataset.fa?{a:1,x:[],n:[],p:S.friends.length?[]:folk(c)}:{...tp(c),a:0,x:[],p:[]});if(anyOne(c)){S.sc={...S.sc,[c]:'friends'};if(S.who==='all')S.who='friends'}fresh=true;refresh();if(n)$('folk').querySelector(`[data-f="${CSS.escape(n)}"]`)?.focus({preventScroll:true})});
 const chev='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 // who rated it. Closed until tapped, and it stays open while the page refreshes itself. On her own pick she also sees ratings that are not in the score she is looking at
@@ -1354,7 +1356,7 @@ const draw=()=>{document.body.dataset.d=S.d;const c=cat(),pg=!c&&S.page;
     $('kind').innerHTML='<option value="">Every kind</option>'+SUB[S.cat].filter(x=>x===S.sub||S.items.some(i=>i.cat===S.cat&&i.sub===x)).map(s=>`<option ${s===S.sub?'selected':''}>${s}</option>`).join('');
     $('mood').innerHTML='<option value="">Anything</option>'+GOOD[S.cat].map(m=>`<option ${m===S.mood?'selected':''}>${esc(m)}</option>`).join('');
     {const P=PLACED.includes(S.cat)?places(S.cat):[];if(S.place&&!P.includes(S.place))P.push(S.place);$('l-plc').hidden=!P.length;$('plc').innerHTML='<option value="">Any city</option>'+P.map(k=>`<option value="${esc(k)}">${esc(pname(k))}</option>`).join('');$('plc').value=S.place;$('plall').hidden=!S.place;$('plall').textContent=S.place?'Everything in '+pname(S.place).split(',')[0]:'';$('plall').dataset.go='l:'+S.place}
-    $('who').innerHTML='<option value="top">Most loved</option><option value="new">Newest</option><option value="fav">My favorites</option><option value="You">Just mine</option>'+S.groups.map(g=>`<option value="g:${g.id}">${esc(g.name)}</option>`).join('');$('who').value=/^(all|friends)$/.test(S.who)?S.sort:S.who;$('scope').innerHTML=seg(S.who);
+    $('who').innerHTML='<option value="top">Most loved</option><option value="new">Newest</option><option value="fav">My favorites</option>'+S.groups.map(g=>`<option value="g:${g.id}">${esc(g.name)}</option>`).join('');$('who').value=/^(all|friends|You)$/.test(S.who)?S.sort:S.who;$('scope').innerHTML=seg(S.who,S.me);
     // what is switched on, in words, always in the same place. Tap the words to change it
     {const v=$('who').value,W=[S.sub,S.mood,v==='top'?'':$('who').selectedOptions[0]?.text,S.place&&pname(S.place)].filter(Boolean);
       $('now').hidden=!W.length;$('nowt').textContent=W.join(' · ');$('fbtn').setAttribute('aria-expanded',!!S.fo);$('more').hidden=!S.fo;
@@ -1414,12 +1416,12 @@ addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 const show=(id,drop)=>{const el=(S.cat?$('list'):$('page')).querySelector(`[data-i="${S.cat&&S.items.some(x=>x.id===id)?root(S.items.find(x=>x.id===id)).id:id}"]`);if(!el)return;el.scrollIntoView({block:'center'});if(drop)el.classList.add('drop')};
 const filt=v=>{S.fo=v;draw();if(v){$('more').firstElementChild.scrollTop=0;$('more').firstElementChild.focus({preventScroll:true})}else $('fbtn').focus({preventScroll:true})};
 on('fbtn',()=>filt(true));on('nowt',()=>filt(true));on('fdone',()=>filt(false));$('nowt').parentNode&&$('more').addEventListener('click',e=>{if(e.target===$('more'))filt(false)});
-on('clr',()=>{S.sub=S.mood=S.place='';S.sort='top';S.who=sc(S.cat);fresh=true;draw();$('list').scrollTop=0});
+on('clr',()=>{S.sub=S.mood=S.place='';S.sort='top';S.who=S.who==='You'?'You':sc(S.cat);fresh=true;draw();$('list').scrollTop=0});
 $('kind').addEventListener('change',e=>{S.sub=e.target.value;e.target.blur();fresh=true;draw();$('list').scrollTop=0});
 $('mood').addEventListener('change',e=>{S.mood=e.target.value;e.target.blur();fresh=true;draw();$('list').scrollTop=0});
 $('f-mood').addEventListener('change',()=>{const s=S.sheet;s.mood=[...$('f-mood').querySelectorAll(':checked')].map(x=>x.value);$('gd-s').textContent=goodSay(s.mood)});
 $('plc').addEventListener('change',e=>{S.place=e.target.value;e.target.blur();fresh=true;draw();$('list').scrollTop=0});
-$('who').addEventListener('change',e=>{e.target.blur();{const v=e.target.value,o=/^(top|new)$/.test(v);S.sort=o?v:'top';S.who=o?sc(S.cat):v}fresh=true;draw()});
+$('who').addEventListener('change',e=>{e.target.blur();{const v=e.target.value,o=/^(top|new)$/.test(v);S.sort=o?v:'top';S.who=o?(S.who==='You'?'You':sc(S.cat)):v}fresh=true;draw()});
 const compose=(c,g='',place='')=>{if(!S.me){S.next=c+'|'+g;S.cat='';S.page='me';fresh=true;draw();toast('Make your character first, then post');return}
   S.sheet={cat:c,sub:S.cat===c&&S.sub||'',title:'',place:place||(PLACED.includes(c)&&S.place?pname(S.place):''),mood:S.mood&&c===S.cat?[S.mood]:[],rate:4.5,note:'',link:'',order:'',artist:'',mk:c==='Music'?'Song':'',pics:[],g,todo:[],ing:[],steps:[]};$('gd').open=$('xt').open=false;sheet();$('sheet').scrollTop=0;$('f-title').focus()};
 on('cancel',()=>{S.sheet=null;sheet()});
