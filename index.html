@@ -565,13 +565,15 @@ const repaint=()=>{if(S.page==='me'&&!S.me)return;const b=S.cat?$('list'):S.page
 const take=v=>{for(const k of ['items','my','com','chats','seen','friends','groups','inv','ppl'])S[k]=v[k];for(const n in S.ppl)S.ppl[n]={look:okLook(S.ppl[n].look),on:okOn(S.ppl[n].on),pts:S.ppl[n].pts||0};S.pts=v.pts||0;
   if(v.me){const m={...v.me,look:okLook(v.me.look),on:okOn(v.me.on),acc:okOn(v.me.acc),got:v.me.got.filter(k=>CLO.includes(k))};S.me?Object.assign(S.me,m):S.me=m}
   if(S.who!=='all'&&S.cat&&(S.who.startsWith('g:')?!S.groups.some(g=>'g:'+g.id===S.who):!['friends','fav','You'].includes(S.who)&&!S.ppl[S.who]))S.who='all';stamp();S.B=bag();S.v=v.v;repaint();
-  if(S.me&&v.pin===false)return setPin();if(S.me){const k=rankAt(S.pts),was=S.rk;S.rk=k;keepIt();if(was!=null&&k>was)rankUp(k)}};
+  if(S.me&&v.pin===false&&Date.now()-pinAt>6e4)return setPin();if(S.me){const k=rankAt(S.pts),was=S.rk;S.rk=k;keepIt();if(was!=null&&k>was)rankUp(k)}};
 // ranks: posting counts most, then hearts on your picks and comments on other people's
 const RANK=[[0,'Newcomer'],[10,'Regular'],[30,'Insider'],[75,'Tastemaker'],[150,'Legend']],rankAt=p=>RANK.findLastIndex(r=>p>=r[0]),ptsOf=n=>n==='You'?S.pts||0:S.ppl[n]?.pts||0,rank=n=>RANK[rankAt(ptsOf(n))][1];
 const MED=['#e9d3b0','#ff9a6b','#7fe0de','#cdbbff','#ffd028'],medal=k=>`<svg class="med" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13 4 23l4-1.500L11 24l1.500-9zM17 13l3 10-4-1.500L13 24l-1.500-9z" fill="#d42f2f"/><circle cx="12" cy="9" r="8" fill="${MED[k]}" stroke="#17120f" stroke-width="1.600"/><path d="m12 4 1.500 3.200 3.500.4-2.600 2.300.7 3.500-3.100-1.800-3.100 1.800.7-3.500L7 7.600l3.500-.4z" fill="#17120f"/></svg>`;
 const ladder=()=>{const p=S.pts||0,k=rankAt(p),nx=RANK[k+1];return `<div class="rk">${medal(k)}<div><b>${RANK[k][1]}</b>${nx?`<i class="bar1"><i style="width:${Math.max(4,(p-RANK[k][0])/(nx[0]-RANK[k][0])*100)}%"></i></i><small>${nx[0]-p} more ${nx[0]-p===1?'point':'points'} to ${nx[1]}</small>`:'<small>The top rank. Nice taste.</small>'}</div></div><p class="how">A post is 3 points. A comment on someone\'s pick is 1. So is every heart you get.</p>`};
 const rankUp=k=>{pop(`${rays}<b class="rare">You moved up!</b><div class="boxed">${person(S.me.look,S.me.on,0,'full')}</div><h2>${RANK[k][1]}</h2><p>${RANK[k+1]?'Next up: '+RANK[k+1][1]+'.':'That is the top.'}</p><button class="big ok" data-p="yes">Nice</button>`,()=>{});$('pop').firstElementChild.className='g3';party(60)};
-const setPin=e=>pop(`<h2 id="pin-h">Pick a PIN</h2><p>Any 4 numbers. It keeps your chats private.</p>${pinBox(S.me.name,e,1)}`,async()=>{try{const r=await call({do:'pin',tok:S.tok,pin:$('pin-i').value});r.ok?(toast('Your chats are locked to your PIN'),S.v=0):setPin(r.err)}catch(x){setPin(noNet)}},()=>{S.v=0});
+// pinAt: a PIN was just sent, so an answer that left the server before it was saved must not ask again
+let pinAt=0;
+const setPin=e=>pop(`<h2 id="pin-h">Pick a PIN</h2><p>Any 4 numbers. It keeps your chats private.</p>${pinBox(S.me.name,e,1)}`,async()=>{pinAt=Date.now();try{const r=await call({do:'pin',tok:S.tok,pin:$('pin-i').value});if(r.ok){pinAt=Date.now();S.v=0;toast('Your chats are locked to your PIN')}else{pinAt=0;setPin(r.err)}}catch(x){pinAt=0;setPin(noNet)}},()=>{S.v=0});
 const sync=async()=>{if(syncing){again=true;return}syncing=true;
   try{do{again=false;stamp();const n=bag(),ops=S.tok?diff(S.B||NIL,n):[],r=await call({do:'sync',tok:S.tok||'',v:S.v||0,ops});
     if(r.st===401){S.tok='';S.me=null;S.B=null;S.v=0;S.page='me';fresh=true;draw();toast('Please type your name again to sign in');again=true;continue}
@@ -595,7 +597,7 @@ const enterAs=async(nm,look,sure,pin)=>{const mk={acc:[],on:[],got:[],tok:0,paid
   if(r.taken)return askPin(r.taken[0],mk,r.exact);
   if(r.need)return pop(`<h2 id="pin-h">Pick a PIN</h2><p>Any 4 numbers. It keeps your chats private.</p>${pinBox(nm,'',1)}<button class="pill" data-p="no">Go back</button>`,()=>enterAs(nm,look,sure,$('pin-i').value),()=>{});
   if(!r.tok)return toast(r.err||'That did not work. Try again.');inside(r.tok,mk,nm)};
-const inside=async(tok,mk,nm)=>{S.tok=tok;S.v=0;S.dl=S.jn=S.bt=null;S.old=null;const add=S.mv||[];S.mv=null;S.me=mk;S.B=null;
+const inside=async(tok,mk,nm)=>{try{navigator.storage?.persist?.()}catch(e){}S.tok=tok;S.v=0;S.dl=S.jn=S.bt=null;S.old=null;const add=S.mv||[];S.mv=null;S.me=mk;S.B=null;
   try{const r=await call({do:'sync',tok,v:0,ops:[]});if(r.view)take(r.view)}catch(e){}
   if(!S.me)S.me={acc:[],on:[],got:[],tok:0,paid:[],name:nm,look:{...BASE}};
   if(add.length)S.items=[...S.items,...add];const nx=S.next;S.next='';visit('me');toast((mk?'Welcome, ':'Welcome back, ')+S.me.name.split(' ')[0]);if(nx){const [c,g]=nx.split('|');go(c);compose(c,g)}};
