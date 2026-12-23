@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Our lists</title>
+<title>Coterie</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-title" content="Our lists">
+<meta name="apple-mobile-web-app-title" content="Coterie">
 <meta name="theme-color" content="#8b5229">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Instrument+Sans:wght@500;700&family=Dela+Gothic+One&family=Work+Sans:wght@500;700&display=swap">
 <style>
@@ -404,7 +404,7 @@ input[type=range]::-moz-range-thumb{width:44px;height:44px;background:url("data:
 </style></head>
 <body data-d="cabinet">
 <main id="phone">
-  <section id="home"><div id="hh"><h1>Our lists</h1></div><div id="inv"></div><button id="latest"></button><div id="boxes"></div><button id="wow" aria-label="Surprise me, pull the lever or tap"></button></section>
+  <section id="home"><div id="hh"><h1>Coterie</h1></div><div id="inv"></div><button id="latest"></button><div id="boxes"></div><button id="wow" aria-label="Surprise me, pull the lever or tap"></button></section>
   <section id="page" hidden></section>
   <nav id="nav" aria-label="Main"></nav>
   <section id="room" hidden>
@@ -1150,6 +1150,6 @@ addEventListener('popstate',route);addEventListener('hashchange',route);
 const moved=()=>{const l=S.dl,n=S.jn;visit('me');S.dl=l;S.jn=n;S.bt='Hair';draw();$('j-name')?.focus()};
 const start=d=>{if(d&&d.items&&d.items[0]?.ing)S={...S,...d};S.d='cabinet';tidy();const c=C.find(x=>slug(x[0])===location.hash.slice(1));if(c&&S.cat!==c[0]){S.cat=c[0];S.sub=S.mood=S.place='';S.who=sc(c[0])}else if(NAV.some(n=>n[0]&&n[0]===location.hash.slice(1)))S.page=location.hash.slice(1);draw()};
 start();sync();
-if(S.old&&!S.me)pop(`<h2>Our lists is real now</h2><p>${S.mv?.length?'You and your friends can see each other\'s picks. Bring yours over? Everyone who uses the app will see '+(S.mv.length===1?'it':'all '+S.mv.length)+'.':'You and your friends can see each other\'s picks now. Your character is saved.'}</p><button class="big ok" data-p="yes">${S.mv?.length?'Bring my picks':'Join in'}</button>${S.mv?.length?'<button class="pill" data-p="no">Start with none</button>':''}`,()=>moved(),()=>{S.mv=null;moved()});
+if(S.old&&!S.me)pop(`<h2>Coterie is real now</h2><p>${S.mv?.length?'You and your friends can see each other\'s picks. Bring yours over? Everyone who uses the app will see '+(S.mv.length===1?'it':'all '+S.mv.length)+'.':'You and your friends can see each other\'s picks now. Your character is saved.'}</p><button class="big ok" data-p="yes">${S.mv?.length?'Bring my picks':'Join in'}</button>${S.mv?.length?'<button class="pill" data-p="no">Start with none</button>':''}`,()=>moved(),()=>{S.mv=null;moved()});
 }
 </script></body></html>
