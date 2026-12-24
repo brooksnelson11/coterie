@@ -798,7 +798,7 @@ const enterAs=async(nm,look,sure,pin)=>{const mk={acc:[],on:[],got:[],tok:0,paid
 const inside=async(tok,mk,nm)=>{try{navigator.storage?.persist?.()}catch(e){}S.tok=tok;S.v=0;S.dl=S.jn=S.bt=null;S.old=null;const via=mk&&viaName();S.via='';const add=S.mv||[];S.mv=null;S.me=mk;S.B=null;
   try{const r=await call({do:'sync',tok,v:0,ops:[]});if(r.view)take(r.view)}catch(e){}
   if(!S.me)S.me={acc:[],on:[],got:[],tok:0,paid:[],name:nm,look:{...BASE}};
-  if(add.length)S.items=[...S.items,...add];const nx=S.next;S.next='';visit('me');toast((mk?'Welcome, ':'Welcome back, ')+S.me.name.split(' ')[0]+(via?'. You got 3 tokens':''));if(nx){const [c,g]=nx.split('|');go(c);compose(c,g)}};
+  if(add.length)S.items=[...S.items,...add];const nx=S.next;S.next='';visit('me');toast((mk?'Welcome, ':'Welcome back, ')+S.me.name.split(' ')[0]+(via?'. You got 5 tokens':''));if(nx){const [c,g]=nx.split('|');go(c);compose(c,g)}};
 // looking is open to anyone, joining in needs a name
 const gate=e=>{if(S.me)return;const t=e.target,hit=e.type==='submit'?t.matches('.tell,.do form,.co form,#gform'):t.closest('[data-a=fav],[data-a=rate],[data-a=no],[data-a=chat],[data-act=add],[data-act=newgroup],[data-go^="c:"]');if(hit){e.preventDefault();e.stopPropagation();visit('me');toast('Make your character first')}};
 for(const t of ['click','submit'])$('phone').addEventListener(t,gate,true);
@@ -1265,7 +1265,7 @@ $('phone').addEventListener('click',e=>{if(busy||!e.target.closest('.mag'))retur
 // the invitation: a warm text with a link that opens on the friend who sent it
 const HOME='https://brooksnelson11.github.io/coterie/',myLink=()=>HOME+(S.me?'?from='+encodeURIComponent(S.me.name).replace(/%20/g,'+'):''),inviteText=()=>'You\u2019re invited! I\u2019m on Coterie, a little place where friends share the movies, books, recipes and restaurants they love. Come join me, I want to see your favorites!';
 const ENV='<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M3 17h58v28a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#e4bcb6"/><path d="M11 3h42v30H11z" fill="#fffdf8" stroke="#c98b86"/><path d="M32 23c-9-6-8-13-3.500-13 2 0 3 1.300 3.500 2.600.5-1.300 1.500-2.600 3.500-2.600C40 10 41 17 32 23z" fill="#7d2f45"/><path d="M3 17l29 19 29-19v28a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#d9a59f"/><path d="M4 46.500 25 31.500M60 46.500 39 31.500" stroke="#b9827d" fill="none"/></svg>';
-const inviteCard=()=>`<button class="ivt" data-act="invite">${ENV}<span><b>Invite a friend</b><small>3 tokens each when they join</small></span>${chev}</button>`;
+const inviteCard=()=>`<button class="ivt" data-act="invite">${ENV}<span><b>Invite a friend</b><small>5 tokens each when they join</small></span>${chev}</button>`;
 const inviteCopy=n=>`<div class="ivc">${face(n,'full')}<small>You\u2019re invited to</small><b>Coterie</b><i></i><p>${esc(n==='You'?S.me.name.split(' ')[0]:n.split(' ')[0])} would love to see<br>your favorites</p></div>`;
 const askInvite=()=>{if(!S.me){visit('me');return toast('Make your character first')}pop(`${inviteCopy('You')}<button class="big ok" data-iv="send">Send invitation</button><button class="pill" data-iv="copy">Copy the link</button><button class="pill" data-p="yes">Done</button>`,()=>{});$('pop').firstElementChild.className='ivp'};
 $('pop').addEventListener('click',async e=>{const k=e.target.closest('[data-iv]')?.dataset.iv;if(!k)return;const t=inviteText(),u=myLink();
@@ -1274,7 +1274,7 @@ $('pop').addEventListener('click',async e=>{const k=e.target.closest('[data-iv]'
 // someone opened an invitation. Only a real member's name is ever shown, never text from the link
 const viaName=()=>{const k=norm(S.via);return k?Object.keys(S.ppl).find(n=>norm(n)===k)||'':''};let greeted=false;
 const welcome=()=>{if(greeted||!S.via||S.sheet||!$('pop').hidden)return;const n=viaName();greeted=true;if(!n||S.friends.includes(n)){S.via='';return keepIt()}if(S.page!=='welcome'){visit('welcome',false)}};
-const welcomePage=()=>{const n=viaName();if(!n)return '';const f=n.split(' ')[0],L=S.items.filter(i=>i.by===n).sort((a,b)=>b.rate-a.rate).slice(0,3);return `<div class="wlc">${inviteCopy(n)}<button class="big" data-act="${S.me?'viaadd':'viajoin'}">${S.me?'Add '+esc(f)+' as a friend':'Join '+esc(f)}</button>${S.me?'':'<p class="tip tk">You each get 3 tokens to spend on gifts.</p>'}<button class="see" data-act="vialook">${S.me?'Not now':'Look around first'}</button>${L.length?`<h4>A few of ${esc(f)}\u2019s favorites</h4>${L.map(i=>item(i)).join('')}`:''}</div>`};
+const welcomePage=()=>{const n=viaName();if(!n)return '';const f=n.split(' ')[0],L=S.items.filter(i=>i.by===n).sort((a,b)=>b.rate-a.rate).slice(0,3);return `<div class="wlc">${inviteCopy(n)}<button class="big" data-act="${S.me?'viaadd':'viajoin'}">${S.me?'Add '+esc(f)+' as a friend':'Join '+esc(f)}</button>${S.me?'':'<p class="tip tk">You each get 5 tokens to spend on gifts.</p>'}<button class="see" data-act="vialook">${S.me?'Not now':'Look around first'}</button>${L.length?`<h4>A few of ${esc(f)}\u2019s favorites</h4>${L.map(i=>item(i)).join('')}`:''}</div>`};
 const TINT={places:'Vacations',friends:'Music',groups:'Vacations',leaders:'Recipes',me:'Movies'};
 const page=()=>{const p=S.page,el=$('page');let h='',c=C.find(x=>x[0]===TINT[tabOf(p)]);
   if(p==='welcome'&&!viaName()){S.page='';return draw()}
@@ -1445,7 +1445,7 @@ const enter=async b=>{const v=b.dataset.v,c=C.find(x=>x[0]===v);
     go(v);z.animate([{opacity:1},{opacity:0}],{duration:160}).finished.then(()=>z.remove())}
   else go(v);$('back').focus({preventScroll:true})};
 on('boxes',b=>{if(!busy)enter(b)});
-$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-news]'),x=b&&news().find(y=>y.k===b.dataset.news);if(!x||busy)return;S.me.paid=[...S.me.paid,x.k];S.me.tok+=x.j?3:1;const add=x.j&&!S.friends.includes(x.by);if(add)S.friends=[...S.friends,x.by];save();draw();toast(x.j?'You got 3 tokens'+(add?' and a new friend.':'.'):'You got a token. Nice taste.');party(24)});
+$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-news]'),x=b&&news().find(y=>y.k===b.dataset.news);if(!x||busy)return;S.me.paid=[...S.me.paid,x.k];S.me.tok+=x.j?5:1;const add=x.j&&!S.friends.includes(x.by);if(add)S.friends=[...S.friends,x.by];save();draw();toast(x.j?'You got 5 tokens'+(add?' and a new friend.':'.'):'You got a token. Nice taste.');party(24)});
 $('latest').addEventListener('click',()=>{if(!busy)openPick($('latest').dataset.id)});
 on('back',()=>{const v=S.cat;go('');$('boxes').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true})});
 let sel=2;
@@ -1505,7 +1505,7 @@ const moved=()=>{const l=S.dl,n=S.jn;visit('me');S.dl=l;S.jn=n;S.bt='Hair';draw(
 const start=d=>{if(d&&d.items&&d.items[0]?.ing)S={...S,...d};S.d='cabinet';tidy();const c=C.find(x=>slug(x[0])===location.hash.slice(1));if(c&&S.cat!==c[0]){S.cat=c[0];S.sub=S.mood=S.place='';S.who=sc(c[0])}else if(/^#(friends|groups|leaders|mylist|me|add)$/.test(location.hash))S.page=location.hash.slice(1);draw()};
 {const u=new URLSearchParams(location.search),f=u.get('from');if(f){S.via=f.slice(0,60);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 start();sync();setTimeout(()=>$('hi').classList.add('gone'),calm()?0:850);setTimeout(()=>$('hi').remove(),1500);
-const VER='6b80b860f456';let touched=0,wait2=0;for(const t of ['pointerdown','keydown','input'])addEventListener(t,()=>{touched=Date.now()},true);
+const VER='73e0b5233bd0';let touched=0,wait2=0;for(const t of ['pointerdown','keydown','input'])addEventListener(t,()=>{touched=Date.now()},true);
 if(/[?&]u=/.test(location.search))try{const u=new URL(location.href);u.searchParams.delete('u');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
 const upgrade=async()=>{if(!/^http/.test(location.protocol)||wait2)return;try{const r=await fetch('v.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';if(!/^[a-f0-9]{12}$/.test(v)||v===VER)return;
   const [was,at]=(sessionStorage.getItem('coterie-up')||'').split(' ');if(was===v&&Date.now()-at<9e5)return;
