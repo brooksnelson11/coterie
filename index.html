@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coterie</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="icon.png?v=2"><link rel="apple-touch-icon" href="icon.png?v=2">
@@ -501,6 +501,9 @@ h2,h3,h4{font-family:var(--df);color:var(--g)}
 .rs{grid-column:1/-1;display:flex;align-items:center;gap:18px;margin-top:-2px}.rs>button{flex:none;position:relative;min-height:44px;padding:0;font:500 16px var(--f);color:var(--g);background:none;white-space:nowrap}.rs>button[aria-pressed=true]{font-weight:700}.rs>button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:2px;background:var(--s)}.rf{flex:1;min-width:0;display:flex;gap:6px;justify-content:safe flex-end;overflow-x:auto;scrollbar-width:none}.rf button{flex:none;width:48px;height:48px;padding:0;background:none;border-radius:50%}.rf .face{display:block;width:48px;height:48px;border-radius:50%}.rf small{font-size:14px;align-self:center}
 .mt .see i{display:none;font-style:normal}@media(max-width:350px){.mt .see span{display:none}.mt .see i{display:inline}}
 #pop .fm #vos input{margin-top:0}#pop .fm #vos{margin-top:4px}#v-e:empty{display:none}
+/* the add page fills the screen the way Home does, and nothing sits under the iPhone's home bar or notch */
+#page:has(>.kinds){display:flex;flex-direction:column;padding-bottom:14px}#page:has(>.kinds)>.bar{flex:none}.kinds{flex:1;grid-template-rows:repeat(3,minmax(118px,1fr))}.kinds .sc{flex:1;height:auto;min-height:0}.kinds b{flex:none;white-space:nowrap}
+@media not all and (min-width:560px) and (min-height:640px){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) max(0px,env(safe-area-inset-bottom) - 10px) env(safe-area-inset-left);background:linear-gradient(var(--g) 50%,var(--g2) 50%) var(--g)}}
 .knd{font-weight:700}
 .rf [data-fc],.vf [data-fc]{will-change:transform}
 .gr{display:flex;justify-content:center;gap:28px;margin:4px 0 6px}#pop .gr label{display:block;margin:0;position:relative}.gr input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}.gr span{display:block;padding:12px 0;font:500 17px/1.2 var(--f);color:var(--g)}.gr input:checked+span{font-weight:700;box-shadow:inset 0 -2px var(--s)}.gr input:focus-visible+span{outline:2px solid var(--g);outline-offset:3px}
@@ -1400,7 +1403,7 @@ const page=()=>{const p=S.page,el=$('page');let h='',c=C.find(x=>x[0]===TINT[tab
   else if(p==='newgroup'){const g=S.ng||(S.ng={id:'',name:'',cat:'Books',who:[]});
     h=`${head(g.id?'Edit group':'Start a group',`data-go="${g.id?'g:'+g.id:'groups'}"`)}<form id="gform"><label>Group name<input class="fld" id="g-name" required maxlength="40" value="${esc(g.name)}" placeholder="Book club" autocomplete="off"></label><label>What is it about?<select class="fld" id="g-cat">${C.map(x=>`<option ${x[0]===g.cat?'selected':''}>${x[0]}</option>`).join('')}</select></label><h4>Who do you want to invite?</h4><p style="margin:0">They join once they accept.</p>${Object.keys(S.ppl).map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}" ${g.who.includes(n)?'checked':''}>${face(n)}<span>${esc(n)}</span></label>`).join('')||'<p>No one else has joined yet. You can invite them later.</p>'}<button class="big ok">${g.id?'Save group':'Send invites'}</button></form>`}
   else if(p==='mylist')h=myList();
-  else if(p==='add')h=`${head('Add a pick')}<div class="kinds">${C.map(x=>`<button data-add="${x[0]}" style="--t:${x[2]}">${scene(x)}<b>${x[1][0].toUpperCase()+x[1].slice(1)}</b></button>`).join('')}</div>`;
+  else if(p==='add')h=`${head('Add a pick')}<div class="kinds">${C.map(x=>`<button data-add="${x[0]}" style="--t:${x[2]}">${scene(x)}<b>${x[0]}</b></button>`).join('')}</div>`;
   else if(p==='leaders'){const all=[...(S.me?['You']:[]),...(S.lead==='all'?Object.keys(S.ppl):S.friends)].map(n=>[n,count(n)]).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),pod=[all[1],all[0],all[2]];
     h=`${head('Friends')}${frTabs('leaders')}<div class="ln"><b>Most picks posted</b><div class="seg" id="lead">${seg(S.lead)}</div></div><div class="pod">${pod.map((x,k)=>x?`<button data-go="${x[0]==='You'?'me':'p:'+x[0]}">${face(x[0],'full')}<i style="height:${Math.round(66+56*x[1]/(pod[1][1]||1))}px"><span>${x[1]}<small>${esc(nameOf(x[0]))}</small><small class="rkn">${rank(x[0])}</small></span></i></button>`:'<span></span>').join('')}</div>${all.slice(3).map((x,k)=>`<button class="who" data-go="${x[0]==='You'?'me':'p:'+x[0]}">${face(x[0])}<span><b>${k+4}. ${esc(nameOf(x[0]))}</b><small>${rank(x[0])+(loves(x[0])?', mostly '+loves(x[0]):'')}</small></span><strong>${x[1]}</strong></button>`).join('')}${NOTE}`}
   else if(!S.me||S.ed){const l=S.dl||(S.dl={...BASE,...(S.me?S.me.look:{})}),bt=S.bt||(S.me?'Hair':'Start');
@@ -1612,7 +1615,7 @@ const moved=()=>{const l=S.dl,n=S.jn;visit('me');S.dl=l;S.jn=n;S.bt='Hair';draw(
 const start=d=>{if(d&&d.items&&d.items[0]?.ing)S={...S,...d};S.d='cabinet';tidy();const c=C.find(x=>slug(x[0])===location.hash.slice(1));if(c&&S.cat!==c[0]){S.cat=c[0];S.sub=S.mood=S.place='';S.who=sc(c[0])}else if(/^#(friends|groups|leaders|mylist|me|add)$/.test(location.hash))S.page=location.hash.slice(1);draw()};
 {const u=new URLSearchParams(location.search),f=u.get('from');if(f){S.via=f.slice(0,60);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 start();sync();setTimeout(()=>$('hi').classList.add('gone'),calm()?0:850);setTimeout(()=>$('hi').remove(),1500);
-const VER='f5beafc391b3';let touched=0,wait2=0;for(const t of ['pointerdown','keydown','input'])addEventListener(t,()=>{touched=Date.now()},true);
+const VER='00ad494036ad';let touched=0,wait2=0;for(const t of ['pointerdown','keydown','input'])addEventListener(t,()=>{touched=Date.now()},true);
 if(/[?&]u=/.test(location.search))try{const u=new URL(location.href);u.searchParams.delete('u');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
 const upgrade=async()=>{if(!/^http/.test(location.protocol)||wait2)return;try{const r=await fetch('v.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';if(!/^[a-f0-9]{12}$/.test(v)||v===VER)return;
   const [was,at]=(sessionStorage.getItem('coterie-up')||'').split(' ');if(was===v&&Date.now()-at<9e5)return;
